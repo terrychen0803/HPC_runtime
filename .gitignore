@@ -1,0 +1,12 @@
+/bin/
+/third_party/
+/runs/
+/exports/
+/logs/
+__pycache__/
+*.pyc
+*.sqlite
+*.nsys-rep
+*.tar.gz
+*.tar.gz.sha256
+*.bak
