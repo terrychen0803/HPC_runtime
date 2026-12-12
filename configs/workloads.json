@@ -1,0 +1,365 @@
+{
+  "protocol": "pre6g_cpu_hpc_v1",
+  "workloads": [
+    {
+      "id": "NB01",
+      "base": "NB_2048",
+      "algorithm": "nbody",
+      "size": 2048,
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB02",
+      "base": "NB_2048",
+      "algorithm": "nbody",
+      "size": 2048,
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB03",
+      "base": "NB_2048",
+      "algorithm": "nbody",
+      "size": 2048,
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB04",
+      "base": "NB_4096",
+      "algorithm": "nbody",
+      "size": 4096,
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB05",
+      "base": "NB_4096",
+      "algorithm": "nbody",
+      "size": 4096,
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB06",
+      "base": "NB_4096",
+      "algorithm": "nbody",
+      "size": 4096,
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB07",
+      "base": "NB_8192",
+      "algorithm": "nbody",
+      "size": 8192,
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB08",
+      "base": "NB_8192",
+      "algorithm": "nbody",
+      "size": 8192,
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB09",
+      "base": "NB_8192",
+      "algorithm": "nbody",
+      "size": 8192,
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB10",
+      "base": "NB_16384",
+      "algorithm": "nbody",
+      "size": 16384,
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB11",
+      "base": "NB_16384",
+      "algorithm": "nbody",
+      "size": 16384,
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "NB12",
+      "base": "NB_16384",
+      "algorithm": "nbody",
+      "size": 16384,
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC01",
+      "base": "JC_1024",
+      "algorithm": "jacobi",
+      "size": 1024,
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC02",
+      "base": "JC_1024",
+      "algorithm": "jacobi",
+      "size": 1024,
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC03",
+      "base": "JC_1024",
+      "algorithm": "jacobi",
+      "size": 1024,
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC04",
+      "base": "JC_2048",
+      "algorithm": "jacobi",
+      "size": 2048,
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC05",
+      "base": "JC_2048",
+      "algorithm": "jacobi",
+      "size": 2048,
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC06",
+      "base": "JC_2048",
+      "algorithm": "jacobi",
+      "size": 2048,
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC07",
+      "base": "JC_4096",
+      "algorithm": "jacobi",
+      "size": 4096,
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC08",
+      "base": "JC_4096",
+      "algorithm": "jacobi",
+      "size": 4096,
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC09",
+      "base": "JC_4096",
+      "algorithm": "jacobi",
+      "size": 4096,
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC10",
+      "base": "JC_8192",
+      "algorithm": "jacobi",
+      "size": 8192,
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC11",
+      "base": "JC_8192",
+      "algorithm": "jacobi",
+      "size": 8192,
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "JC12",
+      "base": "JC_8192",
+      "algorithm": "jacobi",
+      "size": 8192,
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT01",
+      "base": "BT_W",
+      "algorithm": "npb_bt",
+      "size": "W",
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT02",
+      "base": "BT_W",
+      "algorithm": "npb_bt",
+      "size": "W",
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT03",
+      "base": "BT_W",
+      "algorithm": "npb_bt",
+      "size": "W",
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT04",
+      "base": "BT_A",
+      "algorithm": "npb_bt",
+      "size": "A",
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT05",
+      "base": "BT_A",
+      "algorithm": "npb_bt",
+      "size": "A",
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT06",
+      "base": "BT_A",
+      "algorithm": "npb_bt",
+      "size": "A",
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT07",
+      "base": "BT_B",
+      "algorithm": "npb_bt",
+      "size": "B",
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT08",
+      "base": "BT_B",
+      "algorithm": "npb_bt",
+      "size": "B",
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT09",
+      "base": "BT_B",
+      "algorithm": "npb_bt",
+      "size": "B",
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT10",
+      "base": "BT_C",
+      "algorithm": "npb_bt",
+      "size": "C",
+      "threads": 4,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT11",
+      "base": "BT_C",
+      "algorithm": "npb_bt",
+      "size": "C",
+      "threads": 8,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    },
+    {
+      "id": "BT12",
+      "base": "BT_C",
+      "algorithm": "npb_bt",
+      "size": "C",
+      "threads": 16,
+      "precision": "FP64",
+      "resource_mode": "pinned_no_quota",
+      "seed": 20261212
+    }
+  ]
+}
