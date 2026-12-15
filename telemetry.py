@@ -22,7 +22,7 @@ def cginfo():
     p=cgpath(); return {'path':str(p),**{n:read(p/n) for n in ['cpuset.cpus','cpuset.cpus.effective','cpu.max','cpu.stat','cpu.pressure','memory.current','memory.peak']},'affinity':sorted(os.sched_getaffinity(0))}
 
 def node_extra():
-    return {'cpu_pressure':read('/proc/pressure/cpu'),'memory_pressure':read('/proc/pressure/memory'),'cpu_stat':read('/proc/stat'),'frequency_khz':{str(c):read(f'/sys/devices/system/cpu/cpu{c}/cpufreq/scaling_cur_freq') for c in sorted(os.sched_getaffinity(0))}}
+    return {'cpu_pressure':read('/proc/pressure/cpu'),'memory_pressure':read('/proc/pressure/memory'),'cpu_stat':read('/proc/stat'),'frequency_khz':{str(c):read(f'/sys/devices/system/cpu/cpu{c}/cpufreq/scaling_cur_freq') for c in sorted(int(p.name[3:]) for p in Path('/sys/devices/system/cpu').glob('cpu[0-9]*') if p.name[3:].isdigit())}}
 
 def inspect_db(p,expected):
     with sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True) as db:

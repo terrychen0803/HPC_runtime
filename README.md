@@ -1,104 +1,44 @@
-# CPU HPC Runtime Prediction — Pilot V1 (2026-12-12)
+# Pre6G CPU HPC — formal V3.1 multi-phase collection
 
-Pre-6G CPU Scientific Computing representative workloads. Same-device, same-resource stable iteration time prediction from short hardware-only dry runs. CPU only; no GPU acceleration, no CPU quota, no cross-device prediction claim. The previous FFmpeg datasets are separate controls.
+**Only supported collection version: V3.1.** Replaces V1/V2 and original V3 manifest. 11 configurations, 55 formal cells, 33 G and 22 D. MG B is replaced with `MG_B_T1_I300` (256³, 300 continuous V-cycles, no restart or artificial delay). Other ten configurations and iteration boundaries match V3. No raw datasets or prediction model are distributed here.
 
-This release reproduces the RTX3090 worker protocol, including the GCC/Fortran Class C build fix. On that worker the user reported 180/180 formal cells, 72 SQLite profiles, 180 timing files, 8064 audited streams, zero audit exceptions. Other nodes are not yet validated; do not infer actual sampling rate from the requested interval.
+## Requirements
 
-## 1. Workload matrix
-
-| Family | Problem sizes | Threads | Config IDs |
-| --- | --- | --- | --- |
-| N-body (direct all-pairs, softened gravity, leapfrog) | 2048, 4096, 8192, 16384 particles | 4, 8, 16 | NB01–NB12 |
-| Jacobi (2D five-point stencil, double buffer, fixed boundaries) | 1024², 2048², 4096², 8192² | 4, 8, 16 | JC01–JC12 |
-| NASA NPB-BT 3.4.4 OpenMP | W, A, B, C | 4, 8, 16 | BT01–BT12 |
-
-All FP64, fixed seed 20261212 where applicable. See [JSON manifest](configs/workloads.json), [CSV](configs/workloads.csv) and [research protocol](docs/protocol.md). IDs are ordered by size, then threads. Freeze the matrix for each dataset; group all threads of a given algorithm/size in the same train/test fold.
-
-## 2. Deploy on a new Linux worker
+Ubuntu/Linux x86_64 host, cgroup v2/systemd, normal user with sudo, unrestricted online CPU affinity, at least two physical cores, enough RAM/disk for C classes and profiling. Nsight Systems reference **2026.5.1.161**. ARM/GB10 and different PMU semantics require separate validation. Existing services, SMT and governor are not changed. PMU permission is temporarily changed by collect.sh and restored on normal exit or INT/TERM; do not run concurrent collectors, and check restoration after interruption. 
 
 ```bash
+sudo apt-get install -y build-essential gfortran curl git python3 util-linux tmux
+mkdir -p ~/RTchen; cd ~/RTchen
 git clone https://github.com/terrychen0803/HPC_runtime.git
 cd HPC_runtime
-git rev-parse HEAD
-sudo apt-get update
-sudo apt-get install -y build-essential gfortran curl python3 util-linux
-export NSYS_BIN="$(command -v nsys)"
-"$NSYS_BIN" --version
-lscpu -e=CPU,CORE,SOCKET,ONLINE
-free -h
-df -h .
-uptime
-sudo "$NSYS_BIN" profile --cpu-core-events=help
-```
-
-Use Ubuntu/Linux x86-64 with systemd, cgroup v2, sudo, taskset and a working Nsight Systems CPU PMU collector. RTX3090 used Nsight Systems 2026.5.1.161 and GCC/GFortran 13.3.0. Check the seven PMU events and simultaneous-counter availability before collecting. If nsys is not on PATH, set NSYS_BIN to its absolute location, e.g. /usr/local/bin/nsys. Netdata is optional; default is localhost:19999. Do not run concurrently with other workloads on the same node. The profiler is system-wide, so background services can affect data.
-
-The full matrix requires at least eight distinct physical cores and 16 available logical CPUs. CPU selection is dynamic: one logical CPU per physical core first, then siblings; on CPUs with at least 16 physical cores, T16 can use 16 physical cores rather than SMT. Record the actual topology. On hybrid CPUs this policy does not force a particular core type. A node with fewer cores requires a separately documented matrix or subset. Do not assume the Intel PMU event interface or x86-specific build flags work on ARM/GB10.
-
-## 3. Build on each node
-
-```bash
 mkdir -p logs
 set -o pipefail
 bash scripts/build.sh 2>&1 | tee logs/build.log
-sha256sum -c bin/SHA256SUMS
+export NSYS_BIN="$(command -v nsys)"
+python3 scripts/preflight.py
 ```
 
-This builds N-body and Jacobi locally and downloads the official NASA NPB3.4.4 archive from https://www.nas.nasa.gov/software/npb.html (if offline, place the official archive at third_party/NPB3.4.4.tar.gz). The original archive is retained with its locally calculated SHA256; the patch is applied in a fresh extraction. Class W/A/B/C all use -mcmodel=medium -mlarge-data-threshold=1048576 for Fortran compilation and linking, resolving the section conflict observed for Class C on GCC 13.3. Build locally because -march=native depends on the node. Never rebuild during a resumable formal run. No third-party source archives or compiled binaries are tracked in Git.
+Build downloads official NASA NPB 3.4.4 or uses `NPB_ARCHIVE=/absolute/path/NPB3.4.4.tar.gz bash scripts/build.sh`. Records archive SHA256, compiler flags, binary hashes, smoke logs and source patch diffs. If using existing archive, check its hash against the 3090 reference. Build performs official Class S verification of BT/SP/LU/MG. Do not rebuild in a directory with runs. The automatic CPU selection prefers logical CPU 2 if available, otherwise a non-boot CPU with its whole SMT sibling group available. Use `--workload-cpu N` consistently if overriding. It does not guarantee exclusive core allocation.
 
-## 4. Calibration and formal smoke
+## Formal collection
 
-```bash
-python3 hpc_collect.py calibrate --only NB07 JC07 BT01 BT04 --out runs/calibration_smoke
-cat runs/calibration_smoke/cell_metrics.csv
-python3 hpc_collect.py calibrate --out runs/calibration_all
-cat runs/calibration_all/cell_metrics.csv
-```
-
-Calibration: 8-second cap, one unprofiled run per configuration; not formal data. All 36 passed on RTX3090. On other nodes verify duration, iteration count and numerical status. Preserve short or variable workloads; high CV is a warning, not a collection failure.
+Start with MG I300 (five formal cells; no extra calibration needed). Only proceed if successful. Check available memory before C classes. The same output path resumes completed cells, but changes to binaries, manifest, code, caps, CPU selection or other run configuration require a new output path.
 
 ```bash
-NODE="$(hostname -s)"
-OUT="runs/${NODE}_HPC_V1"
-bash collect.sh --only NB10 JC10 BT07 --out "$OUT" 2>&1 | tee logs/formal_smoke.log
-python3 scripts/audit_pmu.py --out "$OUT"
-```
-
-Smoke is 15 formal cells (9 G, 6 D). Inspect the audit for exceptions, actual cadence and coverage. A 1 ms setting is nominal; lower effective rates are expected. On RTX3090 the smoke was around 193–198 Hz. The same output directory/settings must be used for formal resume.
-
-## 5. Full collection and acceptance
-
-```bash
-set -o pipefail
-NODE="$(hostname -s)"
-OUT="runs/${NODE}_HPC_V1"
-bash collect.sh --out "$OUT" 2>&1 | tee -a logs/formal_full.log
+OUT="runs/$(hostname -s)_HPC_FORMAL_V3_1"
+bash collect.sh --only MG_B_T1_I300 --out "$OUT" 2>&1 | tee -a logs/formal.log
+# Inspect MG custom_mg_check.json and actual D observation duration before full run.
+bash collect.sh --out "$OUT" 2>&1 | tee -a logs/formal.log
 python3 hpc_collect.py summary --out "$OUT"
-python3 scripts/audit_pmu.py --out "$OUT" | tee logs/pmu_audit_full.log
-find "$OUT" -path '*/D[0-9][0-9]/profile.sqlite' | wc -l
-find "$OUT" -path '*/*/iterations.csv' | wc -l
-cat /proc/sys/kernel/perf_event_paranoid
-du -sh "$OUT"
+python3 scripts/audit_pmu.py --out "$OUT"
+python3 scripts/check_affinity.py --out "$OUT"
+bash scripts/package.sh --out "$OUT"
 ```
 
-Expected: 180/180 formal cells, 108 G + 72 D, 72 SQLite profiles, 180 timing files, no audit exceptions. Stream count depends on the CPUs enumerated by the profiler (8064 on a 16-logical-CPU worker: 72 × 16 × 7). Inspect pmu_cadence.csv for missing or low-coverage streams even if ERRORS=0. Successful cells are skipped on resume; failed cells are archived and retried. Run config, code and binary hashes must match. Do not overwrite another node's dataset. Use a normal account with sudo, not sudo bash collect.sh. PMU permissions are temporarily changed to 0 and restored at normal exit or INT/TERM; SIGKILL/power loss may prevent restoration. Verify afterward.
+Expected 55/55 formal cells, 22 SQLite profiles, 55 iteration logs, 22 × online logical CPUs × 7 PMU streams. CPU2/10 on i9-11900 is an example, not a fixed topology requirement. Default G/D caps 60/35 s, 3/2 repeats. MG I300 must actually finish 300 iterations and have a finite final residual; a deadline stop is rejected, not falsely treated as fully verified. On slower nodes, use longer caps only in a new, explicitly labeled protocol/output directory and keep the primary prediction prefix fixed at 10 s. On fast nodes a natural completion shorter than 10 s is recorded as `observation_under_10s`; do not silently lengthen or pad data. Standard tasks may end naturally or at a completed iteration after the cap; only native successful verification is official. See [protocol](docs/protocol.md) and [deployment](docs/deployment.md).
 
-If Netdata is unavailable, optionally use --netdata '' from the first formal smoke and every resumed collection. Do not change the option mid-run. If an extremely short BT run lacks a process sample or PMU trace on a faster node, keep the failed evidence and review before changing the protocol. Do not synthesize missing data.
+## Evidence and limitations
 
-## 6. Export for offline analysis
+Original 3090 V3: 55 planned cells, all four algorithms passed Class S smoke; Phase 1 verified 35/35, 1568 PMU streams, 35/35 startup pin matches. User reported exploratory M3h 20/22 hits, 3.99% conditional MAPE; two original MG B prefixes too short. This is not independent generalization evidence. V3.1 I300 and cross-node deployment require new on-target validation. Collection success does not imply stable iteration label, a usable 10 s prefix, or prediction success. Preserve original V3 datasets offline.
 
-```bash
-NODE="$(hostname -s)"
-OUT="runs/${NODE}_HPC_V1"
-mkdir -p exports
-git rev-parse HEAD > "$OUT/git_commit.txt"
-ARCHIVE="exports/${NODE}_CPU_HPC_V1.tar.gz"
-tar -czf "$ARCHIVE" README.md docs configs scripts workloads collect.sh hpc_collect.py telemetry.py bin third_party/NPB3.4.4.tar.gz third_party/NPB3.4.4.sha256 "$OUT" runs/calibration_smoke runs/calibration_all logs
-(cd exports && sha256sum "${NODE}_CPU_HPC_V1.tar.gz" > "${NODE}_CPU_HPC_V1.tar.gz.sha256")
-```
-
-Transfer archive + checksum to the authorized analysis host; verify SHA256 there. Do not commit raw traces, host logs, binaries, external source archive or credentials. Git is for source, configuration and documentation; datasets remain separate.
-
-## 7. Analysis
-
-Use raw PMU intervals, process/node telemetry, independent G iteration labels, and D iteration timestamps only for offline oracle/period validation. Hardware-only inputs must exclude application timing, algorithm ID and problem size. Compare 2/5/10/20/30-second causal prefixes only if available; no padding or upsampling claims. Preserve the difference between nominal 1 ms and actual sample cadence. See [protocol and limitations](docs/protocol.md) and [RTX3090 validation record](docs/rtx3090-validation.md).
+NASA NAS Parallel Benchmarks: https://www.nas.nasa.gov/software/npb.html ; https://www.nas.nasa.gov/software/npb_problem_sizes.html . The official source archive is downloaded, not committed to this repository.
