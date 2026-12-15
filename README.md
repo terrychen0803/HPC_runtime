@@ -39,6 +39,6 @@ Expected 55/55 formal cells, 22 SQLite profiles, 55 iteration logs, 22 × online
 
 ## Evidence and limitations
 
-Original 3090 V3: 55 planned cells, all four algorithms passed Class S smoke; Phase 1 verified 35/35, 1568 PMU streams, 35/35 startup pin matches. User reported exploratory M3h 20/22 hits, 3.99% conditional MAPE; two original MG B prefixes too short. This is not independent generalization evidence. V3.1 I300 and cross-node deployment require new on-target validation. Collection success does not imply stable iteration label, a usable 10 s prefix, or prediction success. Preserve original V3 datasets offline.
+Original 3090 V3: 55 planned cells, SP/LU/MG passed Class S smoke and BT A completed official verification; Phase 1 verified 35/35, 1568 PMU streams, 35/35 startup pin matches. User reported exploratory M3h 20/22 hits, 3.99% conditional MAPE; two original MG B prefixes too short. This is not independent generalization evidence. V3.1 I300 and cross-node deployment require new on-target validation. Collection success does not imply stable iteration label, a usable 10 s prefix, or prediction success. Preserve original V3 datasets offline.
 
 NASA NAS Parallel Benchmarks: https://www.nas.nasa.gov/software/npb.html ; https://www.nas.nasa.gov/software/npb_problem_sizes.html . The official source archive is downloaded, not committed to this repository.
